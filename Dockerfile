@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN npm install --global pnpm@11.12.0 --allow-scripts=pnpm --no-audit --no-fund --update-notifier=false \
+RUN npm install --global pnpm@12.30.1 --allow-scripts=pnpm --no-audit --no-fund --update-notifier=false \
   && pnpm install --frozen-lockfile
 
 COPY . .

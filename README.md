@@ -18,7 +18,7 @@ English, Brazilian Portuguese, and Spanish use the same URLs. The first visit us
 | Application | Svelte 5, SvelteKit 3, TypeScript 6/7, Vite 8 |
 | Styling | Tailwind CSS 4, shadcn-svelte, Bits UI, Lucide, Host Grotesk, Geist Mono |
 | Quality | ESLint 10, svelte-check, native TypeScript |
-| Runtime | Node.js 24.18.0, pnpm 11.12.0, adapter-node |
+| Runtime | Node.js 24.18.0, pnpm 12.30.1, adapter-node |
 | Delivery | Docker, Railway, GitHub Actions |
 
 All package versions are pinned. `AGENTS.md` is the authoritative architecture and contribution guide.
@@ -28,7 +28,7 @@ All package versions are pinned. `AGENTS.md` is the authoritative architecture a
 Requirements:
 
 - Node.js `24.18.0`
-- pnpm `11.12.0`
+- pnpm `12.30.1`
 
 ```bash
 pnpm install
@@ -91,7 +91,7 @@ The versions in `src/routes/(home)/{website,webapp,service}` come from the `pack
 | Files | Origin | Terms |
 |---|---|---|
 | `src/assets/tastefull-stack-logo.svg`, `src/assets/favicon.svg` (the official mark) | tastefull-stack, `.github/assets` | Official brand files |
-| `src/assets/scene/*` | Original painted scene, made for this website from the shapes and colors of the logo, with a day and a night version | Part of this project |
+| `src/assets/scene/*` | Original painted scene, made for this website: the three tiles of the logo in a landscape, with a day and a night version | Part of this project |
 | `static/tastefull-stack-social-preview.png` | The night scene and the official logo | Part of this project |
 | Host Grotesk and Geist Mono | `@fontsource-variable` packages | SIL Open Font License 1.1 |
 
@@ -116,7 +116,7 @@ Only pushes to `release` and `master` deploy, after the three jobs pass. The Dep
 
 Each GitHub Environment needs a `RAILWAY_TOKEN` secret with a Railway project token for its own Railway environment. Before `pnpm deploy:stg` or `pnpm deploy:prd`, install Railway CLI 5.91.2 and run `railway login`.
 
-Railway builds the root `Dockerfile`. The multi-stage image installs pnpm 11.12.0 with npm before its frozen installation. The adapter-node application listens on `0.0.0.0:8080`. In each Railway environment, the service runs one replica in `us-east4`. Railway checks `GET /` before it routes traffic to a new deployment. These service settings are managed in Railway.
+Railway builds the root `Dockerfile`. The multi-stage image installs pnpm 12.30.1 with npm before its frozen installation. The adapter-node application listens on `0.0.0.0:8080`. In each Railway environment, the service runs one replica in `us-east4`. Railway checks `GET /` before it routes traffic to a new deployment. These service settings are managed in Railway.
 
 The staging service sets `SEARCH_INDEXING=disabled`. Every staging page, endpoint, and unknown-path redirect then sends the `X-Robots-Tag: noindex, nofollow` header. Static files do not send it. Production leaves this variable unset. `src/env.ts` declares the variable.
 
