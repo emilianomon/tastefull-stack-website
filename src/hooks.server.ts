@@ -2,6 +2,7 @@ import { routes } from '@self/consts';
 import { LocaleService, ThemeService } from '@self/services';
 import type { Handle } from '@sveltejs/kit/hooks';
 
+import { SEARCH_INDEXING } from '$app/env/private';
 import { resolve as resolvePath } from '$app/paths';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -12,7 +13,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   event.locals.preferences = preferences;
 
-  const response = await resolve(event, {
+  let response = await resolve(event, {
     transformPageChunk({ html }) {
       return html
         .replace('%site.lang%', LocaleService.resolveHtmlLang(preferences.locale))
@@ -22,13 +23,15 @@ export const handle: Handle = async ({ event, resolve }) => {
   });
 
   if(event.route.id === null || response.status === 404) {
-    return new Response(null, {
+    response = new Response(null, {
       headers: { location: resolvePath(routes.home) },
       status: 303,
     });
+  } else {
+    response.headers.append('vary', 'Accept-Language, Cookie');
   }
 
-  response.headers.append('vary', 'Accept-Language, Cookie');
+  if(SEARCH_INDEXING === 'disabled') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
   return response;
 };

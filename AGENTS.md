@@ -102,7 +102,7 @@ This repository is a SvelteKit website. Keep it content-first, SSR-safe, reusabl
 
 - Read-only Git inspection is permitted. Run Git write operations only after an explicit user request authorizes them.
 - Do not commit `node_modules`, build output, `.svelte-kit`, local stores, environment secrets, or OS metadata.
-- Keep Docker, Fly, and CI names aligned with the actual deployment target. Discover environments from existing configuration.
+- Keep Docker, Railway, and CI names aligned with the actual deployment target. Discover environments from existing configuration.
 - Keep sitemap, robots, canonical URLs, structured data, and social metadata aligned with public routes.
 - Do not add runtime monitoring or other integrations without a concrete requirement.
 - Do not start a development server or perform browser QA unless the user explicitly requests it.
@@ -129,7 +129,7 @@ This repository is a SvelteKit website. Keep it content-first, SSR-safe, reusabl
 
 1. Review the complete change against this file. Resolve task-related violations or report the blocking constraint.
 2. For source changes, run `pnpm lint:fix`, then `pnpm lint`, `pnpm ts`, and `pnpm build`. Report commands actually run and their results.
-3. When deployment files change, validate every existing affected Fly configuration with `flyctl config validate --config <path>`. Do not assume all environments exist.
+3. When deployment files change, build the container and run the probe from `.github/workflows/ci-cd.yaml`. Compare the names with the Railway service settings. Do not assume all environments exist.
 4. For instruction-only changes, check document structure, instruction references, mirror equivalence, and rule consistency. Parse changed TOML and YAML frontmatter. Do not rewrite application code for these checks.
 5. Invoke Rules Reviewer, then Bug Finder, when available. Invoke Translator when locale files change. Review agents report findings without editing files.
 6. Resolve findings caused by the task. Report unrelated existing issues separately. Recheck only when changes or findings require it.

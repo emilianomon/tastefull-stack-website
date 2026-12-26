@@ -15,16 +15,15 @@
 
   let locale = $derived(l(appStore.locale));
   let stages = $derived([
-    { href: resolve(routes.website), id: 'website', ...locale.stages.website },
-    { href: resolve(routes.webapp), id: 'webapp', ...locale.stages.webapp },
-    { href: resolve(routes.service), id: 'service', ...locale.stages.service },
-    { href: resolve(routes.agents), id: 'agents', ...locale.stages.agents },
+    { href: resolve(routes.website), id: 'website', title: locale.stages.website },
+    { href: resolve(routes.webapp), id: 'webapp', title: locale.stages.webapp },
+    { href: resolve(routes.service), id: 'service', title: locale.stages.service },
+    { href: resolve(routes.agents), id: 'agents', title: locale.stages.agents },
   ]);
 </script>
 
 <section aria-labelledby='hero-heading' class={styles.section}>
   <div class={styles.frame}>
-    <Scene />
     <div class={styles.content}>
       <div class={styles.copy}>
         <Badge variant='outline' class={styles.eyebrow}>{locale.eyebrow}</Badge>
@@ -60,20 +59,18 @@
       <nav aria-labelledby='hero-stages-label' class={styles.stagesPanel}>
         <p id='hero-stages-label' class={styles.stagesLabel}>{locale.stagesLabel}</p>
         <ol class={styles.stages}>
-          {#each stages as stage (stage.id)}
+          {#each stages as stage, index (stage.id)}
             <li>
-              <a href={stage.href} class={styles.stage}>
-                <span class={styles.stageTitle}>
-                  {stage.title}
-                  <Icon type='arrow-right' class={styles.stageArrow} />
-                </span>
-                <span class={styles.stageStack}>{stage.stack}</span>
-              </a>
+              <Button href={stage.href} variant='outline' class={styles.stage}>
+                <span aria-hidden='true' class={styles.stageNumber}>0{index + 1}</span>
+                {stage.title}
+              </Button>
             </li>
           {/each}
         </ol>
       </nav>
     </div>
+    <Scene toggleSide='bottom' />
   </div>
 </section>
 
@@ -90,8 +87,8 @@
       max-w-176 text-base leading-7 text-pretty motion-safe:animate-rise motion-safe:[animation-delay:240ms]
     `,
     content: ctw`
-      pointer-events-none relative flex flex-1 flex-col gap-12 px-4 pt-16 pb-4
-      *:pointer-events-auto sm:px-6 sm:pb-6
+      pointer-events-none relative z-10 flex flex-1 flex-col gap-12 px-4 pt-16 pb-16
+      *:pointer-events-auto sm:px-6
     `,
     copy: ctw`
       mx-auto flex w-full max-w-4xl min-w-0 flex-col items-center gap-5 text-center
@@ -123,26 +120,20 @@
       p-2 sm:p-4
     `,
     stage: ctw`
-      group flex h-full min-h-11 scroll-mt-(--site-header-height) flex-col gap-1 bg-card px-4 py-3 hover:bg-muted
-      focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring sm:px-5 sm:py-4
+      h-full min-h-11 w-full scroll-mt-(--site-header-height) justify-start gap-2.5 px-3 py-2 text-left whitespace-normal
+      dark:focus-visible:border-ring
     `,
-    stageArrow: ctw`
-      mt-1 size-4 shrink-0 text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5
-    `,
-    stageStack: ctw`
-      text-sm text-pretty text-muted-foreground group-hover:text-foreground
-    `,
-    stageTitle: ctw`
-      flex items-start justify-between gap-3 leading-6 font-semibold
+    stageNumber: ctw`
+      text-muted-foreground tabular-nums group-hover/button:text-foreground
     `,
     stages: ctw`
-      grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4
+      grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4
     `,
     stagesLabel: ctw`
-      border-b px-4 py-2.5 text-sm text-muted-foreground sm:px-5
+      mb-3 text-sm font-medium
     `,
     stagesPanel: ctw`
-      mx-auto mt-auto w-full max-w-276 overflow-clip rounded-2xl border bg-card
+      mx-auto mt-auto w-full max-w-276 rounded-xl border bg-background/90 p-4 backdrop-blur-sm
       motion-safe:animate-rise motion-safe:[animation-delay:480ms]
     `,
   } satisfies CtwStyles;

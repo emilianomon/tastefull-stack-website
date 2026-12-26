@@ -19,7 +19,7 @@ English, Brazilian Portuguese, and Spanish use the same URLs. The first visit us
 | Styling | Tailwind CSS 4, shadcn-svelte, Bits UI, Lucide, Host Grotesk, Geist Mono |
 | Quality | ESLint 10, svelte-check, native TypeScript |
 | Runtime | Node.js 24.18.0, pnpm 11.12.0, adapter-node |
-| Delivery | Docker, Fly.io, GitHub Actions |
+| Delivery | Docker, Railway, GitHub Actions |
 
 All package versions are pinned. `AGENTS.md` is the authoritative architecture and contribution guide.
 
@@ -35,7 +35,7 @@ pnpm install
 pnpm start:local
 ```
 
-The application requires no backend or environment variables.
+The application requires no backend or environment variables. `SEARCH_INDEXING` is optional, see [CI/CD and hosting](#cicd-and-hosting).
 
 ## Commands
 
@@ -49,8 +49,8 @@ The application requires no backend or environment variables.
 | `pnpm ts` | Run Svelte and both TypeScript checks. |
 | `pnpm check` | Run lint and type verification. |
 | `pnpm start:local:docker` | Rebuild and run the production container on port 8080. |
-| `pnpm deploy:stg` | Deploy with the Staging Fly configuration. |
-| `pnpm deploy:prd` | Deploy with the Production Fly configuration. |
+| `pnpm deploy:stg` | Deploy the working tree to the Railway staging service. |
+| `pnpm deploy:prd` | Deploy the working tree to the Railway production service. |
 
 ## Architecture
 
@@ -80,7 +80,7 @@ The locale and theme services own the supported values and the `tastefull-stack-
 
 ### Site address
 
-Canonical, sitemap, robots, and social URLs use the origin of the current request. Set `ORIGIN` on the server when the public domain is known.
+Canonical, sitemap, robots, and social URLs use the origin of the current request, so each public domain names itself.
 
 ### Page facts
 
@@ -105,21 +105,19 @@ The versions in `src/routes/(home)/{website,webapp,service}` come from the `pack
 
 ## CI/CD and hosting
 
-GitHub Actions validates pull requests that target `release` or `master`. Pushes run the same frozen install, lint, type, and build gates, then deploy:
+GitHub Actions validates pull requests that target `release` or `master`. The Lint, Type Check, and Build jobs run independently, each with its own frozen installation. The Build job also builds the production container. It checks `/`, `/robots.txt`, `/sitemap.xml`, and the redirect of an unknown path.
 
-- `release` → GitHub `Staging` Environment → `fly.io/staging/app.toml`.
-- `master` → GitHub `Production` Environment → `fly.io/production/app.toml`.
+Only pushes to `release` and `master` deploy, after the three jobs pass. The Deploy job runs `railway up --ci` for the `Institutional Website` service of the Railway project `tastefull-stack`. The command waits for the build and the health check. Manual workflow runs and pull requests run validation only.
 
-Before the first deployment:
+| Branch | GitHub Environment | Railway environment | Public domain |
+|---|---|---|---|
+| `release` | `Staging` | `staging` | `tastefull-stack.stg.coolab.app` |
+| `master` | `Production` | `production` | `tastefull-stack.coolab.app` |
 
-1. Create the `stg-tastefull-stack-website` and `prd-tastefull-stack-website` Fly applications, or change the names.
-2. Configure separate `Staging` and `Production` GitHub Environments.
-3. Add a scoped `FLY_API_TOKEN` secret to each environment.
-4. Validate both configurations:
+Each GitHub Environment needs a `RAILWAY_TOKEN` secret with a Railway project token for its own Railway environment. Before `pnpm deploy:stg` or `pnpm deploy:prd`, install Railway CLI 5.91.2 and run `railway login`.
 
-```bash
-flyctl config validate --config ./fly.io/staging/app.toml
-flyctl config validate --config ./fly.io/production/app.toml
-```
+Railway builds the root `Dockerfile`. The multi-stage image installs pnpm 11.12.0 with npm before its frozen installation. The adapter-node application listens on `0.0.0.0:8080`. In each Railway environment, the service runs one replica in `us-east4`. Railway checks `GET /` before it routes traffic to a new deployment. These service settings are managed in Railway.
 
-The multi-stage Docker image serves the adapter-node application on port 8080. No credentials or deployment tokens belong in the repository.
+The staging service sets `SEARCH_INDEXING=disabled`. Every staging page, endpoint, and unknown-path redirect then sends the `X-Robots-Tag: noindex, nofollow` header. Static files do not send it. Production leaves this variable unset. `src/env.ts` declares the variable.
+
+No credentials or deployment tokens belong in the repository.

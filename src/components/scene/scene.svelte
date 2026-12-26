@@ -12,6 +12,10 @@
 
   import { locale as l } from './scene.locale';
 
+  type Props = { toggleSide?: 'bottom' | 'top'; };
+
+  let { toggleSide = 'top' }: Props = $props();
+
   const appStore = AppStore.get();
 
   let failedClip = $state('');
@@ -93,6 +97,7 @@
     <Button
       aria-label={appStore.isScenePaused ? locale.play : locale.pause}
       class={styles.toggle}
+      data-side={toggleSide}
       onclick={() => { appStore.isScenePaused = !appStore.isScenePaused; }}
       size='icon-lg'
       variant='outline'
@@ -115,7 +120,8 @@
       motion-safe:fixed motion-safe:right-(--scrollbar-width,0px) motion-safe:bottom-auto motion-safe:h-lvh dark:bg-(image:--scene-still-night)
     `,
     toggle: ctw`
-      absolute top-3 right-3 size-11 scroll-mt-(--site-header-height) cursor-pointer bg-background/85 backdrop-blur-sm
+      absolute right-3 size-11 scroll-mt-(--site-header-height) cursor-pointer bg-background/85 backdrop-blur-sm
+      data-[side=bottom]:bottom-3 data-[side=top]:top-3
       hover:bg-background focus-visible:border-foreground focus-visible:ring-foreground/60 dark:bg-background/85 dark:hover:bg-background lg:size-9
     `,
     video: ctw`

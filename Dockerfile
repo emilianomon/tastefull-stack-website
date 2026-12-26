@@ -4,8 +4,7 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN corepack enable \
-  && corepack prepare pnpm@11.12.0 --activate \
+RUN npm install --global pnpm@11.12.0 --allow-scripts=pnpm --no-audit --no-fund --update-notifier=false \
   && pnpm install --frozen-lockfile
 
 COPY . .
@@ -17,6 +16,7 @@ FROM node:24.18.0-alpine3.24 AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV HOST=0.0.0.0
 ENV PORT=8080
 
 COPY --from=build /app/build ./build
